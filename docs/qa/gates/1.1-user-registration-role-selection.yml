@@ -1,0 +1,20 @@
+schema: 1
+story: '1.1'
+gate: CONCERNS
+status_reason: 'Core implementation solid but missing rate limiting and Texas-specific validation for production readiness.'
+reviewer: 'Quinn'
+updated: '2025-08-23T16:30:00Z'
+top_issues:
+  - id: 'SEC-001'
+    severity: high
+    finding: 'No rate limiting specified for registration endpoint'
+    suggested_action: 'Add rate limiting middleware (10 requests/minute for registration) before production'
+  - id: 'REQ-002'
+    severity: medium
+    finding: 'No explicit validation for Texas business requirements'
+    suggested_action: 'Add Texas-specific contractor license validation and property owner verification'
+  - id: 'TEST-001'
+    severity: medium
+    finding: 'No integration tests specified for role-based onboarding flows'
+    suggested_action: 'Add integration tests covering both property owner and contractor registration paths'
+waiver: { active: false }

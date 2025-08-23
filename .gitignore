@@ -1,0 +1,7 @@
+# Ignore BMAD core and infrastructure directories
+.bmad-core/
+.bmad-infrastructure-devops/
+
+# Ignore Claude and Cursor config directories
+.claude/
+.cursor/

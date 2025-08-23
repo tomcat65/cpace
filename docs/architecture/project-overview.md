@@ -1,0 +1,2 @@
+# Project Overview
+The Texas Industrial Clean Energy Marketplace (CPACE-Texas.com) is a first-of-its-kind digital platform connecting industrial property owners with qualified contractors for Commercial Property Assessed Clean Energy (CPACE) financing projects. Targeting a $7.2B+ unserved market with an 18-24 month first-mover advantage window, this platform aims to achieve $200K revenue in Year 1 through lead generation and consulting services, scale to 500+ monthly active users, and facilitate $25M in CPACE projects by Year 2.

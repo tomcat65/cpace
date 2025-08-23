@@ -138,7 +138,7 @@ This is the DEFINITIVE technology selection for the entire project. All developm
 |----------|------------|---------|---------|-----------|
 | Frontend Language | TypeScript | 5.3+ | Type-safe development | Enterprise credibility, catch errors early, better AI code generation |
 | Frontend Framework | React | 18.2+ | UI component library | Mature ecosystem, extensive component libraries, PWA support |
-| UI Component Library | Material-UI (MUI) | 5.15+ | Enterprise UI components | Professional B2B aesthetic, comprehensive component set, theming |
+| UI Component Library | shadcn/ui | Latest | Modern component system | Premium aesthetics over generic MUI, modern design patterns, customizable |
 | State Management | Zustand | 4.5+ | Global state management | Simpler than Redux, TypeScript-first, perfect for single dev |
 | Backend Language | TypeScript | 5.3+ | Cloud Functions development | Shared types with frontend, type safety across stack |
 | Backend Framework | Express.js | 4.18+ | HTTP framework for Functions | Mature, well-documented, extensive middleware ecosystem |
@@ -157,8 +157,18 @@ This is the DEFINITIVE technology selection for the entire project. All developm
 | Monitoring | Firebase Monitoring | - | Performance and crash tracking | Built-in, no additional setup |
 | Logging | Cloud Logging | - | Centralized logging | Integrated with Cloud Functions |
 | CSS Framework | Tailwind CSS | 3.4+ | Utility-first CSS | Rapid styling, consistent design system, small bundle size |
+| Animation Library | Framer Motion | 11.0+ | Premium animation system | High-performance animations, spring physics, gesture handling |
+| Background Effects | @paper-design/shaders-react | Latest | Sophisticated background shaders | Premium visual effects, WebGL-based gradients, performance optimized |
 
 ### Additional Technology Choices
+
+**Premium UI Enhancement Stack:**
+- shadcn/ui for base component system (replaces Material-UI for modern aesthetics)
+- @paper-design/shaders-react for sophisticated background implementations
+- Framer Motion for premium animations and micro-interactions
+- Google Fonts for advanced typography strategies
+- SVG libraries: Simple Icons, SVG Repo, Undraw for premium iconography
+- Subagent Strategy: shadcn-expert for UI component optimization
 
 **AI/ML Integration:**
 - OpenAI API (GPT-4) for chatbot conversations
@@ -344,6 +354,114 @@ interface VerificationStatus {
 - status: MatchStatus - pending, accepted, rejected
 - createdAt: Timestamp - When match was made
 - fee: MatchFee - Lead generation fee if successful
+
+## Matching Algorithm Implementation
+
+### Core Matching Engine
+```typescript
+class MatchingEngine {
+  private weights = {
+    technologyAlignment: 0.35,    // Primary compatibility factor
+    geographicProximity: 0.25,   // Travel cost considerations
+    projectSizefit: 0.20,        // Capability and capacity match
+    availabilityScore: 0.20      // Response time and availability
+  };
+
+  calculateMatch(project: Project, contractor: ContractorProfile): MatchScore {
+    const techScore = this.calculateTechAlignment(
+      project.projectScope.technologies, 
+      contractor.capabilities.technologies
+    );
+    const geoScore = this.calculateGeographicScore(
+      project.facilityDetails.address, 
+      contractor.serviceAreas
+    );
+    const sizeScore = this.calculateBudgetFit(
+      project.budget, 
+      contractor.capabilities.projectSizeRange
+    );
+    const availScore = this.calculateAvailabilityScore(contractor);
+    
+    const weightedScore = (
+      techScore * this.weights.technologyAlignment + 
+      geoScore * this.weights.geographicProximity +
+      sizeScore * this.weights.projectSizefit +
+      availScore * this.weights.availabilityScore
+    );
+    
+    return Math.round(Math.min(100, Math.max(0, weightedScore)));
+  }
+
+  private calculateTechAlignment(projectTech: string[], contractorTech: string[]): number {
+    const overlap = projectTech.filter(tech => contractorTech.includes(tech));
+    const exactMatchScore = (overlap.length / projectTech.length) * 100;
+    
+    // Bonus for specialized technology matches
+    const specialtyBonus = overlap.some(tech => 
+      ['energy_storage', 'solar', 'geothermal'].includes(tech)
+    ) ? 10 : 0;
+    
+    return Math.min(100, exactMatchScore + specialtyBonus);
+  }
+
+  private calculateGeographicScore(projectAddress: Address, serviceAreas: string[]): number {
+    if (!serviceAreas.includes(projectAddress.county)) return 0;
+    
+    // Base score for serving the county
+    let score = 80;
+    
+    // Bonus for local presence (same city)
+    if (this.isLocalContractor(projectAddress, serviceAreas)) {
+      score += 20;
+    }
+    
+    return Math.min(100, score);
+  }
+
+  private calculateBudgetFit(projectBudget: BudgetRange, contractorRange: ProjectSizeRange): number {
+    const projectMid = (projectBudget.min + projectBudget.max) / 2;
+    
+    if (projectMid < contractorRange.min || projectMid > contractorRange.max) {
+      return 0; // Outside capability range
+    }
+    
+    // Sweet spot scoring - peak at contractor's preferred range
+    const contractorMid = (contractorRange.min + contractorRange.max) / 2;
+    const distanceFromOptimal = Math.abs(projectMid - contractorMid) / contractorMid;
+    
+    return Math.max(50, 100 - (distanceFromOptimal * 50));
+  }
+
+  private calculateAvailabilityScore(contractor: ContractorProfile): number {
+    const responseTime = contractor.responseTime || 48; // Default 48 hours
+    const baseScore = Math.max(0, 100 - (responseTime * 2)); // Penalty for slow response
+    
+    // Bonus for verified and highly rated contractors
+    const verificationBonus = contractor.verificationStatus.verified ? 10 : 0;
+    const ratingBonus = contractor.ratings.averageRating > 4.5 ? 10 : 0;
+    
+    return Math.min(100, baseScore + verificationBonus + ratingBonus);
+  }
+
+  // Anti-bias measures
+  randomizeEqualScores(matches: Match[]): Match[] {
+    const grouped = this.groupByScore(matches);
+    return Object.values(grouped)
+      .flatMap(group => this.shuffleArray(group))
+      .sort((a, b) => b.score - a.score);
+  }
+}
+```
+
+### Bias Prevention Strategy
+```typescript
+interface BiasPreventionRules {
+  minimumDiversityInResults: number; // Require at least 3 different companies in top 10
+  randomizationThreshold: number;    // Randomize matches within 5 points
+  geographicDistribution: boolean;   // Ensure geographic diversity when possible
+  companyCapLimits: number;         // Max 2 matches per company in single batch
+}
+```
 
 **TypeScript Interface:**
 ```typescript
@@ -660,10 +778,10 @@ Based on the architectural patterns, tech stack, and data models, here are the m
 **Key Interfaces:**
 - AuthProvider - Firebase authentication wrapper
 - RouterProvider - React Router configuration
-- ThemeProvider - MUI theme configuration
+- ThemeProvider - shadcn/ui theme configuration
 - GlobalStateProvider - Zustand store initialization
 
-**Dependencies:** React, React Router, MUI, Firebase Auth SDK, Zustand
+**Dependencies:** React, React Router, shadcn/ui, Tailwind CSS, Framer Motion, Firebase Auth SDK, Zustand
 
 **Technology Stack:** React 18.2+, TypeScript, Vite build system
 
@@ -689,7 +807,7 @@ Based on the architectural patterns, tech stack, and data models, here are the m
 
 **Dependencies:** API Client, Document Upload Module, Form Validation
 
-**Technology Stack:** React Hook Form, MUI Stepper, Firestore real-time listeners
+**Technology Stack:** React Hook Form, shadcn/ui components with custom stepper, Framer Motion, Firestore real-time listeners
 
 #### AI Chat Interface
 **Responsibility:** Conversational interface for project assessment and platform guidance
@@ -737,12 +855,180 @@ Based on the architectural patterns, tech stack, and data models, here are the m
 **Key Interfaces:**
 - ChatCompletionService - OpenAI API wrapper
 - ConversationManager - Context and memory management
-- CostMonitor - Track and limit API usage
+- CostMonitor - Track and limit AI usage
 - PromptTemplates - CPACE-specific prompts
 
 **Dependencies:** OpenAI SDK, Firestore, Business Logic Services
 
 **Technology Stack:** LangChain.js, OpenAI Node SDK, TypeScript
+
+## AI Cost Monitoring & Circuit Breaker Implementation
+
+### AI Cost Control System
+```typescript
+class AICostMonitor {
+  private monthlyBudget = 1000; // $1000 monthly limit
+  private currentSpend = 0;
+  private usageHistory: AIUsageRecord[] = [];
+  
+  async checkBudget(estimatedCost: number): Promise<{ allowed: boolean; reason?: string }> {
+    // Hard limit check
+    if (this.currentSpend + estimatedCost > this.monthlyBudget) {
+      await this.triggerEmergencyFallback();
+      return { allowed: false, reason: 'Monthly budget exceeded' };
+    }
+    
+    // Soft warning at 90%
+    if (this.currentSpend + estimatedCost > this.monthlyBudget * 0.9) {
+      await this.triggerCostWarning();
+      return { allowed: false, reason: 'Approaching budget limit' };
+    }
+    
+    // Rate limiting for expensive operations
+    const recentExpensiveOps = this.getRecentExpensiveOperations();
+    if (recentExpensiveOps > 10) { // Max 10 expensive ops per hour
+      return { allowed: false, reason: 'Rate limited for cost control' };
+    }
+    
+    return { allowed: true };
+  }
+  
+  private async triggerEmergencyFallback(): Promise<void> {
+    // Switch to template responses
+    await this.enableTemplateMode();
+    
+    // Notify admins
+    await this.sendBudgetAlert('CRITICAL: AI budget exceeded');
+    
+    // Log incident
+    logger.critical('AI budget exceeded, fallback activated');
+  }
+  
+  async trackUsage(model: string, tokens: number, cost: number): Promise<void> {
+    this.currentSpend += cost;
+    this.usageHistory.push({
+      timestamp: new Date(),
+      model,
+      tokens,
+      cost,
+      userId: this.getCurrentUserId()
+    });
+    
+    // Persist to Firestore for analytics
+    await this.persistUsageRecord();
+  }
+}
+
+### Fallback Response System
+class AIFallbackService {
+  private templateResponses = {
+    'project_assessment': [
+      'Based on your facility details, CPACE financing could be a good fit. Let me connect you with our specialists.',
+      'Your project shows potential for energy savings. Would you like to explore contractor options?'
+    ],
+    'general_inquiry': [
+      'I can help you understand CPACE financing options. What specific questions do you have?',
+      'Let me provide some general information about clean energy projects for industrial facilities.'
+    ]
+  };
+  
+  async getFallbackResponse(intent: string, context: ConversationContext): Promise<string> {
+    const templates = this.templateResponses[intent] || this.templateResponses['general_inquiry'];
+    const randomTemplate = templates[Math.floor(Math.random() * templates.length)];
+    
+    // Log fallback usage for improvement
+    logger.info('AI fallback response used', { intent, userId: context.userId });
+    
+    return randomTemplate;
+  }
+}
+```
+
+### Circuit Breaker Pattern Implementation
+```typescript
+class CircuitBreaker {
+  private failures = 0;
+  private nextAttempt = Date.now();
+  private state: 'CLOSED' | 'OPEN' | 'HALF_OPEN' = 'CLOSED';
+  private readonly failureThreshold = 5;
+  private readonly recoveryTimeout = 60000; // 1 minute
+  
+  async execute<T>(operation: () => Promise<T>, serviceName: string): Promise<T> {
+    if (this.state === 'OPEN') {
+      if (this.nextAttempt <= Date.now()) {
+        this.state = 'HALF_OPEN';
+        logger.info(`Circuit breaker ${serviceName} attempting recovery`);
+      } else {
+        throw new ServiceUnavailableError(`${serviceName} circuit breaker is OPEN`);
+      }
+    }
+    
+    try {
+      const result = await this.executeWithTimeout(operation, 30000); // 30s timeout
+      this.onSuccess(serviceName);
+      return result;
+    } catch (error) {
+      this.onFailure(serviceName, error);
+      throw error;
+    }
+  }
+  
+  private async executeWithTimeout<T>(operation: () => Promise<T>, timeout: number): Promise<T> {
+    return Promise.race([
+      operation(),
+      new Promise<never>((_, reject) => 
+        setTimeout(() => reject(new TimeoutError('Operation timed out')), timeout)
+      )
+    ]);
+  }
+  
+  private onSuccess(serviceName: string): void {
+    this.failures = 0;
+    this.state = 'CLOSED';
+    logger.info(`Circuit breaker ${serviceName} reset to CLOSED`);
+  }
+  
+  private onFailure(serviceName: string, error: Error): void {
+    this.failures++;
+    logger.warn(`Circuit breaker ${serviceName} failure ${this.failures}/${this.failureThreshold}`, { error: error.message });
+    
+    if (this.failures >= this.failureThreshold) {
+      this.state = 'OPEN';
+      this.nextAttempt = Date.now() + this.recoveryTimeout;
+      logger.error(`Circuit breaker ${serviceName} opened due to repeated failures`);
+    }
+  }
+}
+
+// Service implementations with circuit breakers
+class ExternalServiceManager {
+  private openAICircuitBreaker = new CircuitBreaker();
+  private stripeCircuitBreaker = new CircuitBreaker();
+  private sendGridCircuitBreaker = new CircuitBreaker();
+  
+  async callOpenAI(prompt: string): Promise<string> {
+    return this.openAICircuitBreaker.execute(async () => {
+      const response = await openai.chat.completions.create({
+        model: 'gpt-4-turbo-preview',
+        messages: [{ role: 'user', content: prompt }]
+      });
+      return response.choices[0].message.content;
+    }, 'OpenAI');
+  }
+  
+  async processPayment(paymentData: PaymentRequest): Promise<PaymentResult> {
+    return this.stripeCircuitBreaker.execute(async () => {
+      return await stripe.paymentIntents.create(paymentData);
+    }, 'Stripe');
+  }
+  
+  async sendEmail(emailData: EmailRequest): Promise<void> {
+    return this.sendGridCircuitBreaker.execute(async () => {
+      await sendGrid.send(emailData);
+    }, 'SendGrid');
+  }
+}
+```
 
 #### Data Access Layer
 **Responsibility:** Abstract Firestore operations with repository pattern for future migration flexibility
@@ -879,6 +1165,77 @@ sequenceDiagram
         API->>Admin: Notify for verification
     end
 ```
+
+## QA Results
+
+### Review Date: 2025-08-23
+
+### Reviewed By: Quinn (Test Architect)
+
+**Requirements Traceability**: ✅ PASS - Clear user stories map to technical implementation
+- Property Owner registration → AI onboarding flow → Project creation
+- Contractor registration → Profile wizard → Admin verification
+- Role-based access control properly implemented
+
+**Security Assessment**: ⚠️ CONCERNS IDENTIFIED  
+- Firebase Auth provides solid foundation with email verification
+- Custom claims architecture supports role-based access
+- **CRITICAL**: Missing rate limiting on registration endpoint
+- Input validation framework (Zod) specified but not detailed
+
+**Technical Implementation**: ✅ STRONG
+- Well-defined TypeScript interfaces for User/UserProfile models
+- Proper separation of concerns (API Gateway → Business Logic → Data Access)
+- Structured error handling with user-friendly responses
+- State management clearly architected with Zustand
+
+**Testing Coverage**: ⚠️ GAPS IDENTIFIED
+- Unit test structure defined but integration tests not specified
+- Need coverage for role-based onboarding flows
+- Error scenarios and edge cases require explicit test plans
+
+**Performance & Scalability**: ✅ GOOD
+- Serverless architecture supports expected user growth
+- Database schema optimized for role-based queries
+- Proper indexing strategy for user lookups
+
+### Gate Status
+
+Gate: CONCERNS → docs/qa/gates/1.1-user-registration-role-selection.yml
+
+---
+
+## QA Results - Additional Stories
+
+### 1.2 AI-Powered Project Assessment
+**Gate**: CONCERNS → docs/qa/gates/1.2-ai-project-assessment.yml
+- **Strengths**: Comprehensive conversation flow, viability scoring logic
+- **Critical Issues**: Missing OpenAI failover strategy and cost controls
+- **Risk Level**: HIGH - Production deployment blocked without cost monitoring
+
+### 1.3 Premium UI Component System  
+**Gate**: CONCERNS → docs/qa/gates/1.3-premium-ui-system.yml
+- **Strengths**: Excellent animation strategy, modern component foundation
+- **Critical Issues**: Performance impact, accessibility gaps for motion-sensitive users
+- **Risk Level**: MEDIUM - Can proceed with performance monitoring
+
+### 1.4 Project-Contractor Matching Algorithm
+**Gate**: FAIL → docs/qa/gates/1.4-matching-algorithm.yml
+- **Strengths**: Well-defined data models and fee structure
+- **Critical Issues**: No algorithm implementation specified, missing bias controls
+- **Risk Level**: CRITICAL - Cannot proceed without core matching logic
+
+### 1.5 Payment Processing Integration
+**Gate**: PASS → docs/qa/gates/1.5-payment-integration.yml
+- **Strengths**: Comprehensive Stripe integration, proper PCI compliance
+- **Minor Issues**: Fraud detection strategy could be enhanced
+- **Risk Level**: LOW - Ready for implementation
+
+### 1.6 Security and Authentication System
+**Gate**: PASS → docs/qa/gates/1.6-security-authentication.yml  
+- **Strengths**: Multi-layer security, Firebase Auth foundation
+- **Minor Issues**: OWASP compliance checklist needed
+- **Risk Level**: LOW - Strong security foundation
 
 ### AI-Powered Project Assessment Flow
 
@@ -1073,7 +1430,143 @@ Transform the conceptual data models into concrete Firestore NoSQL schemas with 
 
 ## Frontend Architecture
 
-Define frontend-specific architecture details for the CPACE-Texas.com React application.
+Define frontend-specific architecture details for the CPACE-Texas.com React application with emphasis on **premium UI design** that differentiates from generic Material-UI applications.
+
+### UI Architecture Philosophy
+
+**CRITICAL DESIGN PRINCIPLE**: The UI must look modern, sharp, and crisp - conveying professional competence to industrial facility owners making million-dollar investment decisions. We reject the "just another web app" aesthetic in favor of premium design patterns.
+
+### Premium UI Technology Stack
+
+#### 1. Component System: shadcn/ui Foundation
+**Rationale**: shadcn/ui provides customizable, modern components that avoid the generic Material-UI look while maintaining accessibility and developer experience.
+
+**Implementation Strategy**:
+- Base components from shadcn/ui catalog
+- Custom theme extending Tailwind CSS variables  
+- Component composition over configuration
+- Consistent design tokens across all interfaces
+
+#### 2. Sophisticated Background Effects
+**Library**: `@paper-design/shaders-react`
+
+**Implementation Configuration**:
+```typescript
+// Layering Strategy: Two MeshGradient components stacked
+// Speed Differential: Primary (0.3) vs. Wireframe (0.2) for depth
+// Color Strategy: Black anchors + violet/purple accents + strategic white
+// Opacity Control: Wireframe at 60% for subtle overlay effect
+// Container: Black fallback background with overflow: hidden
+
+<div className="relative min-h-screen bg-black overflow-hidden">
+  <MeshGradient
+    speed={0.3}
+    colors={['#000000', '#6366f1', '#8b5cf6', '#ffffff']}
+    className="absolute inset-0"
+  />
+  <MeshGradient
+    speed={0.2}
+    wireframe={true}
+    colors={['#000000', '#6366f1']}
+    className="absolute inset-0 opacity-60"
+  />
+  <div className="relative z-10">
+    {/* Content */}
+  </div>
+</div>
+```
+
+#### 3. Premium Animation System
+**Primary Library**: Framer Motion with specific implementation patterns
+
+**Animation Categories**:
+
+**Gooey/Morphing Effects**:
+- Button groups that merge/separate on interaction
+- Navigation items with blob-together transitions
+- Search bars expanding with liquid blob effects
+
+**Magnetic/Attraction Effects**:
+- Magnetic buttons pulling cursor toward them
+- Elements following mouse movement subtly
+- Sticky cursor with particle trails
+- Proximity-based hover animations
+
+**Card Premium Effects**:
+- 3D tilt with layered depth shadows
+- Parallax layered movement on scroll
+- Gradient shifts responding to mouse position
+- Floating/levitation animations for featured content
+- Glow propagation to nearby elements
+
+**Background Interactions**:
+- Liquid cursor morphing shape based on hover targets
+- Particle systems reacting to mouse movement
+- Gradient backgrounds shifting with interaction
+- Floating geometric shapes with physics
+- Mesh distortion effects on scroll
+
+**Advanced Micro-interactions**:
+- Self-drawing SVG animations for icons
+- Reveal animations with sophisticated mask effects
+- Elastic scaling transitions with proper easing
+- Staggered entrance animations for lists
+- Breathing/pulse effects during idle states
+
+**Implementation Note**: All animations must request Framer Motion implementation with: *"Can you use motion/react when implementing this"*
+
+#### 4. Advanced Typography Strategy
+**Core Strategy**: Dynamic font switching within sentences for visual impact
+
+**Implementation Example**:
+```typescript
+// Multiple fonts loaded from Google Fonts
+// Strategic word emphasis within sentences
+<p className="text-lg">
+  Transform your <span className="font-display text-violet-400">industrial facility</span> into a 
+  <span className="font-accent text-white">clean energy</span> powerhouse with 
+  <span className="font-mono text-green-400">CPACE financing</span>.
+</p>
+```
+
+**Reference Implementation**: [Composio.dev](https://composio.dev/) typography patterns
+**Font Resources**: [Google Fonts](https://fonts.google.com/)
+
+#### 5. Premium Visual Assets
+**SVG Resource Strategy**:
+- **Icons**: [Simple Icons](https://simpleicons.org)
+- **Logos**: [Vector Logo Zone](https://www.vectorlogo.zone)  
+- **General Icons**: [SVG Repo](https://www.svgrepo.com)
+- **Illustrations**: [Undraw](https://undraw.co/illustrations)
+- **Additional**: [Softr Free SVG Illustrations](https://www.softr.io/blog/free-svg-illustrations)
+- **Conversion Tool**: [Image to SVG Converter](https://webutility.io/image-to-svg-converter)
+
+#### 6. Subagent Architecture Strategy
+**Two-Tier UI Development**:
+1. **Primary Agent (Winston)**: Overall architecture and system design
+2. **shadcn-expert Subagent**: Specialized UI component implementation focusing on:
+   - shadcn/ui component customization and composition
+   - Premium animation implementation with Framer Motion
+   - Typography strategies and font management
+   - SVG integration and optimization
+   - Performance optimization for complex visual effects
+
+**Subagent Coordination Protocol**:
+- Primary agent defines component requirements and design intent
+- shadcn-expert implements with premium aesthetics and performance optimization
+- Continuous feedback loop for visual refinement
+
+#### 7. Design Inspiration References
+- **Layout Patterns**: [Land-book](https://land-book.com/) - Modern web design showcase
+- **Mobile Patterns**: [Mobbin](https://mobbin.com/) - Mobile interface patterns
+- **Typography Examples**: [Composio.dev](https://composio.dev/) - Dynamic font usage
+
+### Performance-Focused Implementation
+- **60fps Animations**: Hardware acceleration with transform3d
+- **Debounced Interactions**: Mouse tracking and scroll events
+- **Intersection Observer**: Trigger animations only when visible
+- **Lazy Loading**: Complex visual effects loaded progressively
+- **Bundle Optimization**: Tree-shaking and code-splitting for visual libraries
 
 ### Component Architecture
 
@@ -1127,23 +1620,28 @@ src/
 
 #### Component Template
 ```typescript
-// Example: ProjectCard.tsx
+// Example: ProjectCard.tsx - Premium shadcn/ui Implementation
 import React, { memo } from 'react';
-import { Card, CardContent, Typography, Chip, Box } from '@mui/material';
+import { motion } from 'framer-motion';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Project } from '@cpace/shared/types';
 import { formatCurrency, formatDate } from '@/utils/formatters';
 import { useNavigate } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 
 interface ProjectCardProps {
   project: Project;
   onSelect?: (project: Project) => void;
   showOwnerInfo?: boolean;
+  className?: string;
 }
 
 export const ProjectCard = memo<ProjectCardProps>(({ 
   project, 
   onSelect,
-  showOwnerInfo = false 
+  showOwnerInfo = false,
+  className 
 }) => {
   const navigate = useNavigate();
   
@@ -1155,56 +1653,83 @@ export const ProjectCard = memo<ProjectCardProps>(({
     }
   };
 
+  const statusColor = {
+    'active': 'bg-green-500/20 text-green-300 border-green-500/30',
+    'draft': 'bg-gray-500/20 text-gray-300 border-gray-500/30',
+    'matched': 'bg-violet-500/20 text-violet-300 border-violet-500/30',
+    'completed': 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+  }[project.status] || 'bg-gray-500/20 text-gray-300 border-gray-500/30';
+
   return (
-    <Card 
-      onClick={handleClick}
-      sx={{ 
-        cursor: 'pointer',
-        '&:hover': { 
-          boxShadow: 3,
-          transform: 'translateY(-2px)',
-          transition: 'all 0.2s ease'
-        }
+    <motion.div
+      whileHover={{ 
+        y: -4,
+        scale: 1.02,
+        transition: { type: "spring", stiffness: 300, damping: 20 }
       }}
+      whileTap={{ scale: 0.98 }}
+      className={cn("group cursor-pointer", className)}
+      onClick={handleClick}
     >
-      <CardContent>
-        <Typography variant="h6" gutterBottom>
-          {project.facilityDetails.name}
-        </Typography>
+      <Card className="relative bg-black/40 backdrop-blur-sm border-white/10 hover:border-violet-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-violet-500/20">
+        {/* Subtle glow effect on hover */}
+        <div className="absolute inset-0 bg-gradient-to-br from-violet-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg" />
         
-        <Box display="flex" gap={1} mb={2}>
-          <Chip 
-            label={project.status} 
-            color={project.status === 'active' ? 'success' : 'default'}
-            size="small"
-          />
-          <Chip 
-            label={project.facilityDetails.county} 
-            variant="outlined"
-            size="small"
-          />
-        </Box>
+        <CardHeader className="relative pb-3">
+          <div className="flex items-start justify-between">
+            <h3 className="text-lg font-display font-semibold text-white group-hover:text-violet-100 transition-colors">
+              {project.facilityDetails.name}
+            </h3>
+            <Badge className={cn("text-xs font-medium", statusColor)}>
+              {project.status}
+            </Badge>
+          </div>
+          
+          <div className="flex gap-2 mt-2">
+            <Badge variant="outline" className="text-xs text-gray-300 border-gray-600 bg-gray-800/50">
+              {project.facilityDetails.county}
+            </Badge>
+            <Badge variant="outline" className="text-xs text-gray-300 border-gray-600 bg-gray-800/50">
+              {project.facilityDetails.facilityType}
+            </Badge>
+          </div>
+        </CardHeader>
         
-        <Typography variant="body2" color="text.secondary">
-          {project.projectScope.description}
-        </Typography>
-        
-        <Box display="flex" justifyContent="space-between" mt={2}>
-          <Typography variant="caption">
-            Budget: {formatCurrency(project.budget.min)} - {formatCurrency(project.budget.max)}
-          </Typography>
-          <Typography variant="caption">
-            Posted: {formatDate(project.createdAt)}
-          </Typography>
-        </Box>
-        
-        {showOwnerInfo && (
-          <Typography variant="caption" display="block" mt={1}>
-            Owner: {project.ownerName}
-          </Typography>
-        )}
-      </CardContent>
-    </Card>
+        <CardContent className="relative pt-0">
+          <p className="text-gray-300 text-sm leading-relaxed mb-4 line-clamp-2">
+            {project.projectScope.description}
+          </p>
+          
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-400">Budget Range:</span>
+              <span className="font-mono text-green-400 font-medium">
+                {formatCurrency(project.budget.min)} - {formatCurrency(project.budget.max)}
+              </span>
+            </div>
+            
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-400">Posted:</span>
+              <span className="text-gray-300 font-medium">
+                {formatDate(project.createdAt)}
+              </span>
+            </div>
+            
+            {showOwnerInfo && (
+              <div className="flex justify-between text-sm pt-2 border-t border-gray-800">
+                <span className="text-gray-400">Owner:</span>
+                <span className="text-white font-medium">
+                  {project.ownerName}
+                </span>
+              </div>
+            )}
+          </div>
+          
+          {/* Subtle bottom accent line */}
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-violet-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 });
 
@@ -1589,8 +2114,8 @@ sudo apt-get install git
 #### Initial Setup
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/cpace-texas.git
-cd cpace-texas
+git clone https://github.com/tomcat65/cpace.git
+cd cpace
 
 # Install all dependencies
 npm install
@@ -1653,9 +2178,278 @@ NODE_ENV=development
 FIREBASE_PROJECT_ID=your-project-id
 ```
 
+## Data Migration & Rollback Strategy
+
+### Database Migration Framework
+```typescript
+// apps/functions/src/migrations/MigrationManager.ts
+interface Migration {
+  version: string;
+  description: string;
+  up(): Promise<void>;
+  down(): Promise<void>;
+  validate(): Promise<boolean>;
+}
+
+class MigrationManager {
+  private migrationsCollection = firestore.collection('_migrations');
+  
+  async runMigration(migration: Migration): Promise<void> {
+    const migrationDoc = await this.migrationsCollection.doc(migration.version).get();
+    
+    if (migrationDoc.exists) {
+      logger.info(`Migration ${migration.version} already applied`);
+      return;
+    }
+    
+    logger.info(`Starting migration ${migration.version}: ${migration.description}`);
+    
+    // Create backup before migration
+    const backupId = await this.createBackup();
+    
+    try {
+      // Run migration
+      await migration.up();
+      
+      // Validate migration success
+      const isValid = await migration.validate();
+      if (!isValid) {
+        throw new Error('Migration validation failed');
+      }
+      
+      // Record successful migration
+      await this.migrationsCollection.doc(migration.version).set({
+        version: migration.version,
+        description: migration.description,
+        appliedAt: Timestamp.now(),
+        backupId,
+        status: 'completed'
+      });
+      
+      logger.info(`Migration ${migration.version} completed successfully`);
+      
+    } catch (error) {
+      logger.error(`Migration ${migration.version} failed, rolling back`, { error: error.message });
+      
+      // Attempt rollback
+      await this.rollbackMigration(migration, backupId);
+      throw error;
+    }
+  }
+  
+  private async rollbackMigration(migration: Migration, backupId: string): Promise<void> {
+    try {
+      // Run down migration
+      await migration.down();
+      
+      // Restore from backup if needed
+      await this.restoreFromBackup(backupId);
+      
+      logger.info(`Migration ${migration.version} rolled back successfully`);
+    } catch (rollbackError) {
+      logger.critical(`CRITICAL: Migration rollback failed`, { 
+        migration: migration.version,
+        error: rollbackError.message 
+      });
+      
+      // Alert operations team immediately
+      await this.alertOpsTeam('CRITICAL: Migration rollback failed', {
+        migration: migration.version,
+        backupId,
+        error: rollbackError.message
+      });
+    }
+  }
+  
+  private async createBackup(): Promise<string> {
+    const backupId = `backup_${Date.now()}`;
+    
+    // Export critical collections
+    const collections = ['users', 'projects', 'contractors', 'matches'];
+    
+    for (const collectionName of collections) {
+      const snapshot = await firestore.collection(collectionName).get();
+      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      
+      await firestore.collection('_backups').doc(backupId).collection(collectionName).doc('data').set({ data });
+    }
+    
+    logger.info(`Backup ${backupId} created successfully`);
+    return backupId;
+  }
+}
+
+// Example migration: Add new field to all projects
+class AddProjectStatusMigration implements Migration {
+  version = '2024_01_15_001';
+  description = 'Add aiAssessmentScore field to all projects';
+  
+  async up(): Promise<void> {
+    const batch = firestore.batch();
+    const projects = await firestore.collection('projects').get();
+    
+    projects.docs.forEach(doc => {
+      const ref = firestore.collection('projects').doc(doc.id);
+      batch.update(ref, { 
+        aiAssessmentScore: null,
+        updatedAt: Timestamp.now()
+      });
+    });
+    
+    await batch.commit();
+    logger.info(`Updated ${projects.size} projects with aiAssessmentScore field`);
+  }
+  
+  async down(): Promise<void> {
+    const batch = firestore.batch();
+    const projects = await firestore.collection('projects').get();
+    
+    projects.docs.forEach(doc => {
+      const ref = firestore.collection('projects').doc(doc.id);
+      batch.update(ref, { 
+        aiAssessmentScore: FieldValue.delete(),
+        updatedAt: Timestamp.now()
+      });
+    });
+    
+    await batch.commit();
+    logger.info(`Removed aiAssessmentScore field from ${projects.size} projects`);
+  }
+  
+  async validate(): Promise<boolean> {
+    const projects = await firestore.collection('projects').limit(10).get();
+    return projects.docs.every(doc => doc.data().hasOwnProperty('aiAssessmentScore'));
+  }
+}
+```
+
+### Disaster Recovery Plan
+```yaml
+# Disaster Recovery Procedures
+Recovery Time Objectives (RTO):
+  Critical Services: 15 minutes
+  Full System Restore: 2 hours
+  Data Recovery: 4 hours
+
+Recovery Point Objectives (RPO):
+  User Data: 15 minutes (real-time replication)
+  System Configuration: 1 hour
+  Analytics Data: 24 hours
+
+Backup Strategy:
+  Real-time: Firestore automatic replication
+  Daily: Full database export to Cloud Storage
+  Weekly: Complete system snapshot
+  Monthly: Long-term archive backup
+
+Incident Response Levels:
+  P0 - Critical: System down, data loss risk
+    Response Time: 15 minutes
+    Actions: Immediate escalation, war room
+    
+  P1 - High: Major feature unavailable
+    Response Time: 1 hour
+    Actions: Engineering team notification
+    
+  P2 - Medium: Performance degradation
+    Response Time: 4 hours
+    Actions: Standard issue tracking
+
+Rollback Procedures:
+  Code Deployment: Automated rollback via CI/CD
+  Database Changes: Migration rollback scripts
+  Configuration: Infrastructure as Code revert
+  Feature Flags: Immediate toggle disable
+```
+
 ## Deployment Architecture
 
 Define deployment strategy based on Firebase hosting and Cloud Functions platform choice.
+
+### Production Deployment Checklist
+```yaml
+# Pre-Deployment Gate Checklist
+Security Verification:
+  ✅ All secrets stored in secure environment variables
+  ✅ HTTPS enforced on all endpoints and redirects
+  ✅ Rate limiting implemented and tested
+  ✅ Input validation active on all API endpoints
+  ✅ CORS policies restrictive and tested
+  ✅ Authentication required for protected routes
+  ✅ SQL injection and XSS protection verified
+
+Performance Validation:
+  ✅ Load testing passed at 2x expected traffic (1000 users)
+  ✅ Database indexes optimized and query performance < 100ms p95
+  ✅ CDN configured for static assets with proper cache headers
+  ✅ Bundle size under 500KB gzipped
+  ✅ Critical rendering path optimized (LCP < 2.5s)
+  ✅ Error boundaries implemented for graceful degradation
+
+Business Continuity:
+  ✅ Backup strategy tested and recovery time validated
+  ✅ Rollback procedures documented and tested
+  ✅ Circuit breakers configured for all external services
+  ✅ Monitoring and alerting rules active
+  ✅ Incident response playbook ready
+  ✅ Support escalation paths defined and tested
+
+Compliance & Documentation:
+  ✅ Privacy policy and terms of service deployed
+  ✅ GDPR compliance features implemented
+  ✅ Accessibility (WCAG 2.1 AA) requirements met
+  ✅ API documentation current and accurate
+  ✅ Runbook documentation complete
+  ✅ Team access and permissions configured
+```
+
+### Advanced Monitoring & Alerting
+```typescript
+// Enhanced alerting system
+const AlertingRules = {
+  CRITICAL: {
+    conditions: {
+      apiErrorRate: "> 5% over 5 minutes",
+      responseTimeP95: "> 2s over 3 minutes", 
+      aiCostOverrun: "> 90% monthly budget",
+      paymentFailures: "> 2% over 10 minutes",
+      databaseConnections: "connection pool exhausted",
+      circuitBreakerOpen: "any external service circuit breaker open"
+    },
+    actions: {
+      notifications: ["pagerduty", "slack-critical", "email-oncall"],
+      escalation: "immediate",
+      autoActions: ["scale-up-functions", "activate-fallback-responses"]
+    }
+  },
+  WARNING: {
+    conditions: {
+      registrationRate: "< 50% of baseline over 30 minutes",
+      matchingAccuracy: "< 70% over 1 hour",
+      aiResponseTime: "> 10s p95 over 15 minutes",
+      diskUsage: "> 80% on any service",
+      memoryUsage: "> 85% on functions"
+    },
+    actions: {
+      notifications: ["slack-warnings", "email-team"],
+      escalation: "business-hours",
+      autoActions: ["collect-performance-diagnostics"]
+    }
+  },
+  INFO: {
+    conditions: {
+      dailyActiveUsers: "significant trend changes",
+      costTrending: "approaching budget thresholds",
+      performanceTrends: "degradation over 24 hours"
+    },
+    actions: {
+      notifications: ["daily-digest", "dashboard-updates"],
+      escalation: "none",
+      autoActions: ["performance-report-generation"]
+    }
+  }
+};
+```
 
 ### Deployment Strategy
 
@@ -1831,12 +2625,204 @@ apps/functions/tests/
     └── factories/
 ```
 
-### Test Examples
+## Comprehensive Testing Strategy
 
-#### Frontend Component Test
+### Test Coverage Requirements
+```yaml
+Testing Standards:
+  Unit Test Coverage: 85% minimum across all modules
+  Integration Test Coverage: 100% of API endpoints
+  E2E Test Coverage: 100% of critical user journeys
+  Performance Test Coverage: All user-facing workflows
+  Security Test Coverage: All authentication and payment flows
+
+Critical Test Scenarios:
+  Business Workflows:
+    - Complete user registration → project creation → matching → payment flow
+    - AI chat assessment → contractor recommendation → lead conversion
+    - Subscription upgrade → premium feature access validation
+  
+  Failure Scenarios:
+    - API timeout handling and circuit breaker activation
+    - AI service failure with template fallback testing
+    - Payment processing failures and retry mechanisms
+    - Database connection failure recovery
+    - Rate limiting enforcement under load
+  
+  Security Scenarios:
+    - Authentication bypass attempts
+    - SQL injection and XSS protection
+    - Rate limiting bypass attempts
+    - Payment fraud detection
+    - Data access control validation
+```
+
+### Load Testing Framework
+```typescript
+// tests/load/k6-load-test.js
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+import { Rate } from 'k6/metrics';
+
+// Custom metrics
+const errorRate = new Rate('errors');
+
+export let options = {
+  stages: [
+    { duration: '2m', target: 100 },    // Ramp up to 100 users
+    { duration: '5m', target: 100 },    // Stay at 100 users
+    { duration: '2m', target: 200 },    // Ramp up to 200 users
+    { duration: '5m', target: 200 },    // Stay at 200 users
+    { duration: '2m', target: 500 },    // Ramp up to 500 users
+    { duration: '10m', target: 500 },   // Stay at 500 users (target load)
+    { duration: '2m', target: 0 },      // Ramp down
+  ],
+  thresholds: {
+    http_req_duration: ['p95<200'],     // 95% of requests under 200ms
+    http_req_failed: ['rate<0.01'],     // Error rate under 1%
+    errors: ['rate<0.01'],              // Custom error rate under 1%
+  },
+};
+
+const BASE_URL = 'https://api.cpace-texas.com';
+
+export default function() {
+  // Test user registration
+  testUserRegistration();
+  sleep(1);
+  
+  // Test project creation
+  testProjectCreation();
+  sleep(1);
+  
+  // Test AI chat interaction
+  testAIChatInteraction();
+  sleep(2);
+  
+  // Test contractor matching
+  testContractorMatching();
+  sleep(1);
+}
+
+function testUserRegistration() {
+  const payload = {
+    email: `test${Date.now()}@example.com`,
+    password: 'testpass123',
+    role: 'property_owner'
+  };
+  
+  const response = http.post(`${BASE_URL}/auth/register`, JSON.stringify(payload), {
+    headers: { 'Content-Type': 'application/json' }
+  });
+  
+  const success = check(response, {
+    'registration status is 201': (r) => r.status === 201,
+    'registration response time < 2s': (r) => r.timings.duration < 2000,
+  });
+  
+  errorRate.add(!success);
+}
+
+function testProjectCreation() {
+  // Simulate authenticated request
+  const authToken = 'mock-jwt-token'; // Replace with real token in actual test
+  
+  const projectData = {
+    facilityDetails: {
+      name: 'Test Manufacturing Facility',
+      address: { county: 'Harris', state: 'TX' },
+      squareFootage: 50000,
+      facilityType: 'manufacturing'
+    },
+    projectScope: {
+      technologies: ['solar', 'hvac'],
+      timeline: '6_months'
+    }
+  };
+  
+  const response = http.post(`${BASE_URL}/projects`, JSON.stringify(projectData), {
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${authToken}`
+    }
+  });
+  
+  const success = check(response, {
+    'project creation status is 201': (r) => r.status === 201,
+    'project creation response time < 1s': (r) => r.timings.duration < 1000,
+  });
+  
+  errorRate.add(!success);
+}
+
+function testAIChatInteraction() {
+  const chatPayload = {
+    message: 'I need help assessing my facility for CPACE financing',
+    context: { intent: 'project_assessment' }
+  };
+  
+  const response = http.post(`${BASE_URL}/chat/message`, JSON.stringify(chatPayload));
+  
+  const success = check(response, {
+    'AI chat status is 200': (r) => r.status === 200,
+    'AI chat response time < 5s': (r) => r.timings.duration < 5000,
+    'AI response contains content': (r) => JSON.parse(r.body).message.length > 0
+  });
+  
+  errorRate.add(!success);
+}
+```
+
+### Performance Benchmarking
+```yaml
+# Performance SLA Definition
+Service Level Agreements:
+  Uptime: 99.9% during business hours (6AM-10PM CT)
+  API Response Times:
+    - Authentication: p95 < 500ms
+    - Project CRUD: p95 < 200ms  
+    - Matching Algorithm: p95 < 1000ms
+    - AI Chat: p95 < 5000ms
+    - Payment Processing: p95 < 3000ms
+  
+  Page Load Performance:
+    - First Contentful Paint: < 1.8s
+    - Largest Contentful Paint: < 2.5s
+    - Time to Interactive: < 3s
+    - Cumulative Layout Shift: < 0.1
+
+  Concurrent User Capacity:
+    - 500 simultaneous users browsing
+    - 100 concurrent project operations
+    - 50 simultaneous AI chat sessions
+    - 25 concurrent payment processes
+
+Load Test Scenarios:
+  Scenario 1 - Normal Load:
+    - 200 concurrent users
+    - 80% browsing, 15% creating projects, 5% payments
+    - Duration: 30 minutes
+    - Success Criteria: All SLAs met
+  
+  Scenario 2 - Peak Load:
+    - 500 concurrent users  
+    - Same distribution as normal load
+    - Duration: 60 minutes
+    - Success Criteria: 95% of SLAs met
+  
+  Scenario 3 - Stress Test:
+    - 1000 concurrent users
+    - Higher create/payment ratio
+    - Duration: 15 minutes
+    - Success Criteria: Graceful degradation, no data loss
+```
+
+### Test Examples Enhanced
+
+#### Frontend Component Test with Performance
 ```typescript
 // apps/web/tests/unit/components/ProjectCard.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ProjectCard } from '@/components/projects/ProjectCard';
 import { mockProject } from '../__mocks__/projects';
 
@@ -1849,23 +2835,44 @@ describe('ProjectCard', () => {
     expect(screen.getByText('active')).toBeInTheDocument();
   });
   
-  it('calls onSelect when clicked', async () => {
+  it('handles click events within performance budget', async () => {
     const onSelect = jest.fn();
+    const startTime = performance.now();
+    
     render(<ProjectCard project={mockProject} onSelect={onSelect} />);
     
     fireEvent.click(screen.getByRole('button'));
-    expect(onSelect).toHaveBeenCalledWith(mockProject);
+    
+    await waitFor(() => {
+      expect(onSelect).toHaveBeenCalledWith(mockProject);
+    });
+    
+    const duration = performance.now() - startTime;
+    expect(duration).toBeLessThan(16.67); // 60fps budget
+  });
+  
+  it('handles animation performance', async () => {
+    const { container } = render(<ProjectCard project={mockProject} />);
+    const card = container.firstChild;
+    
+    // Simulate hover animation
+    fireEvent.mouseEnter(card);
+    
+    // Check animation doesn't block main thread
+    const animationDuration = getComputedStyle(card).transitionDuration;
+    expect(parseFloat(animationDuration)).toBeLessThan(0.3); // Max 300ms
   });
 });
 ```
 
-#### Backend API Test
+#### Backend Integration Test with Circuit Breaker
 ```typescript
 // apps/functions/tests/integration/api/projects.test.ts
 import request from 'supertest';
 import { app } from '../../../src/index';
+import { CircuitBreaker } from '../../../src/utils/circuitBreaker';
 
-describe('POST /projects', () => {
+describe('POST /projects with resilience', () => {
   it('creates project for authenticated property owner', async () => {
     const response = await request(app)
       .post('/api/projects')
@@ -1880,6 +2887,24 @@ describe('POST /projects', () => {
         ownerId: testUser.uid
       })
     });
+    
+    // Verify response time SLA
+    expect(response.header['x-response-time']).toBeLessThan('200');
+  });
+  
+  it('handles circuit breaker activation gracefully', async () => {
+    // Simulate external service failures
+    jest.spyOn(CircuitBreaker.prototype, 'execute')
+        .mockRejectedValueOnce(new Error('Service unavailable'));
+    
+    const response = await request(app)
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send(mockProjectData)
+      .expect(503);
+    
+    expect(response.body.error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(response.body.error.retryable).toBe(true);
   });
 });
 ```

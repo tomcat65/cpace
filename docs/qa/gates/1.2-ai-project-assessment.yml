@@ -1,0 +1,20 @@
+schema: 1
+story: '1.2'
+gate: CONCERNS
+status_reason: 'AI workflow well-designed but lacks cost controls and failover mechanisms critical for production.'
+reviewer: 'Quinn'
+updated: '2025-08-23T16:35:00Z'
+top_issues:
+  - id: 'REL-001'
+    severity: high
+    finding: 'No fallback strategy when OpenAI API fails or times out'
+    suggested_action: 'Implement graceful degradation with cached responses and manual escalation path'
+  - id: 'PERF-002'
+    severity: high
+    finding: 'Missing OpenAI cost monitoring and budget enforcement'
+    suggested_action: 'Add real-time cost tracking with automatic cutoffs at $1000 monthly budget'
+  - id: 'SEC-002'
+    severity: medium
+    finding: 'No input sanitization specified for AI prompts'
+    suggested_action: 'Add content filtering to prevent prompt injection attacks'
+waiver: { active: false }
